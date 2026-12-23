@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Extensions</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #ffffff;
+      --border: #d7dbe2;
+      --divider: rgba(15, 23, 42, 0.08);
+      --hover: rgba(15, 23, 42, 0.06);
+      --text: #18191c;
+      --muted: #5e636e;
+    }
+
+    [data-theme='dark'] {
+      --bg: #1e2026;
+      --border: #333845;
+      --divider: rgba(255, 255, 255, 0.08);
+      --hover: rgba(255, 255, 255, 0.08);
+      --text: #f1f3f6;
+      --muted: #9ba1ae;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.28); border-radius: 999px; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .popover {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.26);
+      animation: dropIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .header {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title { font-size: 14px; font-weight: 700; }
+    .sub-hdr {
+      padding: 8px 14px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .close-btn {
+      width: 24px; height: 24px; border: none; border-radius: 7px;
+      background: transparent; color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .close-btn:hover { background: var(--hover); color: var(--text); }
+
+    .list { flex: 1; overflow-y: auto; padding: 4px 6px; }
+
+    .row {
+      padding: 7px 8px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .row:hover { background: var(--hover); }
+
+    .row-main {
+      flex: 1; min-width: 0;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer;
+    }
+
+    .ext-ico {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: rgba(86, 130, 239, 0.14);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #5682ef; flex-shrink: 0; overflow: hidden;
+    }
+    .ext-ico img { width: 18px; height: 18px; object-fit: contain; }
+
+    .info { min-width: 0; flex: 1; }
+    .name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta { font-size: 10.5px; color: var(--muted); }
+
+    .pin-btn {
+      width: 26px; height: 26px; border: none; border-radius: 7px;
+      background: transparent; color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .pin-btn:hover { background: var(--hover); color: var(--text); }
+    .pin-btn.pinned { color: #3b82f6; }
+    .pin-btn svg { width: 14px; height: 14px; }
+
+    .switch { position: relative; display: inline-block; width: 32px; height: 18px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; cursor: pointer; background: rgba(128,128,128,0.3); border-radius: 999px; transition: background 0.2s; }
+    .slider::before { content: ''; position: absolute; width: 12px; height: 12px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+    .switch input:checked + .slider { background: #0048ff; }
+    .switch input:checked + .slider::before { transform: translateX(14px); }
+
+    .footer {
+      padding: 8px 10px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .manage-btn {
+      width: 100%; height: 32px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px; padding: 0 10px;
+      cursor: pointer;
+    }
+    .manage-btn:hover { background: var(--hover); }
+    .empty { text-align: center; color: var(--muted); font-size: 12px; padding: 26px 12px; }
+  </style>
+</head>
+<body>
+  <div class="popover">
+    <div class="header">
+      <span id="ext-title" class="title">Extensions</span>
+      <button id="btn-close" class="close-btn">&times;</button>
+    </div>
+    <div class="sub-hdr">Click an extension to preview popup or run</div>
+    <div id="list" class="list"></div>
+    <div class="footer">
+      <button id="btn-manage" class="manage-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Manage extensions
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    const list = document.getElementById('list');
+    const title = document.getElementById('ext-title');
+
+    function render({ extensions, resolvedTheme }) {
+      if (resolvedTheme) document.documentElement.setAttribute('data-theme', resolvedTheme);
+      const activeCount = (extensions || []).filter((e) => e.enabled).length;
+      title.textContent = `Extensions (${activeCount} active)`;
+      list.innerHTML = '';
+
+      if (!extensions || extensions.length === 0) {
+        list.innerHTML = '<div class="empty">No extensions installed yet. Click Manage extensions below.</div>';
+        return;
+      }
+
+      for (const ext of extensions) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const ch = (ext.name || 'E').charAt(0).toUpperCase();
+        const ico = ext.runtimeId
+          ? `<img src="crx://extension-icon/${ext.runtimeId}/32/2" onerror="this.parentElement.textContent='${ch}'" />`
+          : ch;
+        row.innerHTML = `
+          <div class="row-main">
+            <span class="ext-ico">${ico}</span>
+            <div class="info">
+              <div class="name"></div>
+              <div class="meta"></div>
+            </div>
+          </div>
+          <button class="pin-btn ${ext.pinned ? 'pinned' : ''}" title="${ext.pinned ? 'Unpin' : 'Pin to top bar'}">
+            <svg viewBox="0 0 24 24" fill="${ext.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </button>
+          <label class="switch">
+            <input type="checkbox" ${ext.enabled ? 'checked' : ''} />
+            <span class="slider"></span>
+          </label>
+        `;
+        row.querySelector('.name').textContent = ext.name;
+        row.querySelector('.meta').textContent = ext.enabled ? 'Active • Click to run' : 'Disabled';
+        row.querySelector('.row-main').addEventListener('click', () => {
+          if (ext.enabled && ext.runtimeId) {
+            api.activateExtensionAction(ext.runtimeId);
+          }
+        });
+        row.querySelector('.pin-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          api.toggleExtensionPin(ext.id, !ext.pinned);
+        });
+        row.querySelector('input').addEventListener('change', (e) => {
+          api.toggleExtension(ext.id, e.target.checked);
+        });
+        list.appendChild(row);
+      }
+    }
+
+    document.getElementById('btn-manage').addEventListener('click', () => api.openExtensionsPage());
+    document.getElementById('btn-close').addEventListener('click', () => api.toggleExtensionsPopover());
+    api.onExtensionsData(render);
+    api.onExtensionsUpdated((extensions) => render({ extensions }));
+    api.getExtensionsData().then(render);
+  </script>
+</body>
+</html>

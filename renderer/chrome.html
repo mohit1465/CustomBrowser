@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prizm</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="chrome.css" />
+</head>
+<body>
+  <div id="chrome-root">
+    <!-- Row 1: Top Toolbar -->
+    <header id="top-toolbar">
+      <div class="nav-left">
+        <button id="btn-sidebar" class="tool-btn tool-btn-square badge-anchor" data-tip="Sidebar (Bookmarks, History, Downloads)" aria-label="Toggle Sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="M9 4v16" />
+            <path d="M5.5 9h1M5.5 13h1" />
+          </svg>
+          <span id="sidebar-unread-dot" class="unread-dot hidden"></span>
+        </button>
+        <button id="btn-back" class="tool-btn tool-btn-circle" data-tip="Back (Alt+Left)" aria-label="Back" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button id="btn-forward" class="tool-btn tool-btn-circle" data-tip="Forward (Alt+Right)" aria-label="Forward" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+        <span id="private-badge" class="private-badge hidden" data-tip="Private Window (history & cookies not saved)">Private</span>
+      </div>
+
+      <div class="url-center">
+        <button id="btn-ai-chat" class="tool-btn tool-btn-circle ai-trigger-btn" data-tip="AI Assistant" aria-label="AI Assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+          </svg>
+        </button>
+
+        <div id="url-hitbox" class="url-hitbox">
+          <form id="url-form" class="url-pill" autocomplete="off">
+            <button id="btn-url-reload" type="button" class="url-leading-btn" data-tip="Site Info & Reload" aria-label="Site info and reload">
+              <img id="url-site-favicon" class="url-site-favicon hidden" alt="" />
+              <svg id="url-globe-icon" class="icon-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3a14 14 0 0 0 0 18 14 14 0 0 0 0-18" />
+                <path d="M3.6 9h16.8M3.6 15h16.8" />
+              </svg>
+              <svg class="icon-hover-reload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16" />
+              </svg>
+            </button>
+
+            <input
+              id="url-input"
+              type="text"
+              spellcheck="false"
+              placeholder="Search Google or type a URL"
+              aria-label="Address bar"
+            />
+
+            <button id="btn-url-mic" type="button" class="url-clear-btn" data-tip="Voice Search (Auto Language)" aria-label="Voice search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+            </button>
+
+            <button id="btn-url-action" type="button" class="url-clear-btn hidden" data-tip="Clear / Stop" aria-label="Clear or stop loading">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <button id="btn-collapse-tabs" class="tool-btn tool-btn-circle collapse-tabs-btn" data-tip="Collapse / Expand Tab Bar" aria-label="Collapse or expand tab bar">
+          <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="M3 10h18" />
+            <path d="m9 16 3-3 3 3" />
+          </svg>
+          <svg class="icon-expand hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.6" />
+            <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.6" />
+            <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.6" />
+            <rect x="14" y="14" width="6.5" height="6.5" rx="1.6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-right">
+        <div class="utility-actions">
+          <div id="zoom-cluster" class="zoom-cluster hidden">
+            <button id="btn-zoom-indicator" class="tool-btn tool-btn-circle zoom-indicator-btn" data-tip="Page Zoom (Hover for controls, Ctrl+Scroll)" aria-label="Page zoom">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+                <path d="M8.5 11h5M11 8.5v5" />
+              </svg>
+              <span id="zoom-badge-text" class="zoom-badge-text hidden">100%</span>
+            </button>
+            <button id="btn-zoom-inline-reset" class="zoom-inline-reset hidden" data-tip="Reset Zoom (100%)" aria-label="Reset zoom">
+              Reset
+            </button>
+          </div>
+
+          <div id="pinned-ext-actions" class="pinned-ext-actions"></div>
+
+          <!-- Top-Bar Extensions Icon with Active Count Badge -->
+          <button id="btn-extensions" class="tool-btn tool-btn-circle badge-anchor" data-tip="Extensions" aria-label="Extensions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z" />
+            </svg>
+            <span id="ext-active-count" class="ext-count-badge hidden">0</span>
+          </button>
+
+          <button id="btn-bookmark" class="tool-btn tool-btn-circle" data-tip="Bookmark this page" aria-label="Bookmark page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </button>
+
+          <button id="btn-settings" class="tool-btn tool-btn-circle badge-anchor" data-tip="Control Center" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="9" cy="7" r="2.5" fill="var(--bg-pill)" />
+              <circle cx="15" cy="17" r="2.5" fill="var(--bg-pill)" />
+            </svg>
+            <span id="settings-unread-dot" class="unread-dot hidden"></span>
+          </button>
+
+          <button id="btn-workspace" class="ws-header-pill" data-tip="Switch Workspace" aria-label="Switch Workspace">
+            <span id="ws-header-dot" class="ws-dot"></span>
+            <span id="ws-header-label">Personal</span>
+          </button>
+        </div>
+
+        <div class="window-controls">
+          <button id="btn-win-min" class="win-btn win-min" title="Minimize" aria-label="Minimize">
+            <svg viewBox="0 0 12 12">
+              <line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.25" />
+            </svg>
+          </button>
+          <button id="btn-win-max" class="win-btn win-max" title="Maximize" aria-label="Maximize">
+            <svg id="icon-max" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15">
+              <rect x="2" y="2" width="8" height="8" rx="0.6" />
+            </svg>
+            <svg id="icon-restore" class="hidden" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15">
+              <rect x="2" y="3.5" width="6.5" height="6.5" rx="0.5" />
+              <path d="M3.5 3.5V2h6.5v6.5H8.5" />
+            </svg>
+          </button>
+          <button id="btn-win-close" class="win-btn win-close" title="Close" aria-label="Close">
+            <svg viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+              <line x1="2.5" y1="2.5" x2="9.5" y2="9.5" />
+              <line x1="9.5" y1="2.5" x2="2.5" y2="9.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="loading-bar" class="loading-bar hidden"></div>
+    </header>
+
+    <!-- Row 2: Uniform Pill Tab Strip -->
+    <nav id="tab-strip" aria-label="Open tabs">
+      <div id="tabs-container"></div>
+      <button id="btn-new-tab" class="new-tab-btn" data-tip="New Tab (Ctrl+T)" aria-label="New Tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+      <div class="tab-strip-drag-spacer"></div>
+    </nav>
+
+    <!-- Collapsible Left Sidebar: Tabs | AI | Bookmarks -->
+    <aside id="left-sidebar" class="side-panel left-sidebar hidden">
+      <div class="sidebar-header">
+        <div id="sidebar-segmented" class="segmented-control">
+          <div id="sidebar-pill" class="segmented-pill"></div>
+          <button class="segmented-btn active" data-panel="tabs">Tabs</button>
+          <button class="segmented-btn" data-panel="ai">AI</button>
+          <button class="segmented-btn" data-panel="bookmarks">Bookmarks</button>
+        </div>
+      </div>
+
+      <div id="panel-tabs" class="panel-body">
+        <div class="panel-toolbar row-gap">
+          <button id="btn-vt-new-tab" class="pro-primary-btn" style="flex:1;">+ New Tab</button>
+          <button id="btn-vt-toggle-horizontal" class="pro-chip-btn" data-tip="Toggle Top Tab Strip">Strip</button>
+        </div>
+        <div id="vertical-tabs-list" class="panel-list"></div>
+      </div>
+
+      <div id="panel-ai" class="panel-body hidden ai-panel-body">
+        <div class="ai-panel-top">
+          <div class="ai-brand-chip">
+            <img src="../assets/icon.png" alt="" style="width:18px;height:18px;border-radius:5px;" />
+            <span>Prizm AI</span>
+          </div>
+          <button id="btn-ai-fullpage" class="pro-chip-btn" style="height:26px;padding:0 10px;" data-tip="View AI in Full Page">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;">
+              <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>
+            </svg>
+            Full Page
+          </button>
+        </div>
+        <iframe id="ai-sidebar-frame" class="ai-iframe" src="about:blank"></iframe>
+      </div>
+
+      <div id="panel-bookmarks" class="panel-body hidden">
+        <div class="panel-toolbar row-gap">
+          <button id="btn-add-bookmark-sidebar" class="pro-primary-btn" style="flex:1;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+            Bookmark Tab
+          </button>
+          <button id="btn-toggle-new-bookmark" class="pro-chip-btn" data-tip="Add custom bookmark">+ Add</button>
+        </div>
+
+        <form id="new-bookmark-form" class="inline-add-form hidden">
+          <input id="new-bm-title" type="text" class="pro-input" placeholder="Title (e.g. Figma)" />
+          <input id="new-bm-url" type="text" class="pro-input" placeholder="URL (e.g. https://figma.com)" required />
+          <div class="row-gap">
+            <button type="submit" class="pro-primary-btn" style="flex:1;height:30px;">Save</button>
+            <button type="button" id="btn-cancel-new-bm" class="pro-chip-btn" style="height:30px;">Cancel</button>
+          </div>
+        </form>
+
+        <div id="bookmarks-list" class="panel-list"></div>
+      </div>
+    </aside>
+
+    <!-- Collapsible Right Control Center: Settings | Downloads | History -->
+    <aside id="right-panel" class="side-panel right-panel hidden">
+      <div class="settings-nav-wrap" style="padding-top:10px;">
+        <div id="settings-segmented" class="segmented-control">
+          <div id="settings-pill" class="segmented-pill"></div>
+          <button class="segmented-btn active" data-section="general">Settings</button>
+          <button class="segmented-btn" data-section="downloads">
+            Downloads <span id="downloads-tab-badge" class="pill-count-badge hidden">0</span>
+          </button>
+          <button class="segmented-btn" data-section="history">History</button>
+        </div>
+      </div>
+
+      <!-- Section 1: Settings -->
+      <div id="section-general" class="settings-content">
+        <div class="flat-section">
+          <div class="theme-pills" id="theme-selector">
+            <button type="button" class="theme-chip" data-theme-choice="light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              Light
+            </button>
+            <button type="button" class="theme-chip" data-theme-choice="dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              Dark
+            </button>
+            <button type="button" class="theme-chip" data-theme-choice="system">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              Auto
+            </button>
+          </div>
+        </div>
+
+        <div class="flat-section">
+          <!-- Unified Container for 8 Primary Quick Action Tiles -->
+          <div class="action-container">
+            <div class="action-grid">
+              <button id="btn-action-home" class="pro-action-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                Home
+              </button>
+              <button id="btn-action-incognito" class="pro-action-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12h6"/></svg>
+                Private Win
+              </button>
+              <button id="btn-action-extensions" class="pro-action-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg>
+                Extensions
+              </button>
+              <button id="btn-action-screenshot" class="pro-action-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                Capture
+              </button>
+              <button id="btn-action-translate" class="pro-action-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+                Translate
+              </button>
+              <button id="btn-action-lens" class="pro-action-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+                Lens
+              </button>
+              <button id="btn-action-find" class="pro-action-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                Find
+              </button>
+              <button id="btn-action-split" class="pro-action-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
+                Split View
+              </button>
+            </div>
+          </div>
+
+          <!-- Zoom Nav Section BELOW the 8 Quick Action Tiles -->
+          <div class="zoom-row" style="margin-top:10px;margin-bottom:0;">
+            <span>Zoom</span>
+            <div class="zoom-controls">
+              <button id="btn-zoom-out" class="pro-chip-btn" data-tip="Zoom Out">-</button>
+              <span id="zoom-value" class="zoom-value">100%</span>
+              <button id="btn-zoom-in" class="pro-chip-btn" data-tip="Zoom In">+</button>
+              <button id="btn-zoom-reset" class="pro-chip-btn" data-tip="Reset Zoom">Reset</button>
+            </div>
+          </div>
+
+          <!-- Clean Full-Width List Actions (BG only on hover/active) -->
+          <div class="cc-list-actions">
+            <button id="btn-action-palette" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></svg>
+              <span>Command Palette</span>
+              <kbd class="cc-kbd">Ctrl+K</kbd>
+            </button>
+            <button id="btn-action-reader" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Reader Mode</span>
+            </button>
+            <button id="btn-action-pip" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="12" y="10" width="7" height="5" rx="1"/></svg>
+              <span>Picture-in-Picture</span>
+            </button>
+            <button id="btn-action-mute" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" x2="17" y1="9" y2="15"/><line x1="17" x2="23" y1="9" y2="15"/></svg>
+              <span>Mute / Unmute Tab</span>
+            </button>
+            <button id="btn-action-copy-url" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>Copy Clean URL</span>
+            </button>
+            <button id="btn-action-cast" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><line x1="2" x2="2.01" y1="20" y2="20"/></svg>
+              <span>Cast Tab</span>
+            </button>
+            <button id="btn-action-print" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+              <span>Print Page</span>
+            </button>
+            <button id="btn-action-devtools" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+              <span>Inspect (DevTools)</span>
+            </button>
+            <button id="btn-action-help" class="cc-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+              <span>Help &amp; What's New</span>
+            </button>
+            <button id="btn-action-clear-data" class="cc-list-btn danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+              <span>Clear Browsing Data</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flat-section">
+          <div class="compact-row">
+            <span class="compact-label">Search Engine</span>
+            <div class="custom-select" id="dd-search-engine">
+              <button type="button" class="custom-select-trigger">
+                <span class="cs-label">Google</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="custom-select-menu hidden">
+                <button type="button" class="cs-option" data-value="google">Google</button>
+                <button type="button" class="cs-option" data-value="duckduckgo">DuckDuckGo</button>
+                <button type="button" class="cs-option" data-value="bing">Bing</button>
+                <button type="button" class="cs-option" data-value="brave">Brave</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="compact-row">
+            <span class="compact-label">Startup</span>
+            <div class="custom-select" id="dd-startup">
+              <button type="button" class="custom-select-trigger">
+                <span class="cs-label">New Tab</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="custom-select-menu hidden">
+                <button type="button" class="cs-option" data-value="newtab">New Tab</button>
+                <button type="button" class="cs-option" data-value="google">Homepage</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="compact-row">
+            <span class="compact-label">Inspect Dock</span>
+            <div class="custom-select" id="dd-devtools-mode">
+              <button type="button" class="custom-select-trigger">
+                <span class="cs-label">Right Side</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="custom-select-menu hidden">
+                <button type="button" class="cs-option" data-value="right">Right Side</button>
+                <button type="button" class="cs-option" data-value="bottom">Bottom</button>
+                <button type="button" class="cs-option" data-value="detach">Separate Window</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-input-row">
+            <input id="setting-homepage" type="text" class="pro-input" placeholder="Homepage URL" />
+            <button id="btn-save-homepage" class="pro-chip-btn">Save</button>
+          </div>
+        </div>
+
+        <div class="flat-section">
+          <div class="toggle-row">
+            <div class="toggle-title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+              <span>Vertical Tabs</span>
+            </div>
+            <label class="switch">
+              <input id="setting-vertical-tabs" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <span>Force Dark Webpages</span>
+            </div>
+            <label class="switch">
+              <input id="setting-force-dark" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Privacy Shield <small id="shield-pill-badge" class="shield-badge">0</small></span>
+            </div>
+            <label class="switch">
+              <input id="setting-adblock" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              <span>Always on Top</span>
+            </div>
+            <label class="switch">
+              <input id="setting-always-top" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flat-section">
+          <div class="card-header-row">
+            <div class="section-label">Import from Browser</div>
+            <button id="btn-rescan-browsers" class="pro-chip-btn" style="height:26px;">Rescan</button>
+          </div>
+          <div class="custom-select full-width" id="dd-import-source">
+            <button type="button" class="custom-select-trigger">
+              <span class="cs-label">Scanning...</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="custom-select-menu hidden"></div>
+          </div>
+          <div class="import-options">
+            <label class="check-row"><input id="imp-bookmarks" type="checkbox" checked /><span>Bookmarks</span><span id="imp-bookmarks-status" class="check-meta"></span></label>
+            <label class="check-row"><input id="imp-history" type="checkbox" checked /><span>History</span><span id="imp-history-status" class="check-meta"></span></label>
+            <label class="check-row"><input id="imp-extensions" type="checkbox" /><span>Extensions</span><span id="imp-extensions-status" class="check-meta"></span></label>
+          </div>
+          <button id="btn-run-import" class="pro-primary-btn">Import Data</button>
+          <div id="import-result" class="import-result hidden"></div>
+        </div>
+      </div>
+
+      <!-- Section 2: Downloads -->
+      <div id="section-downloads" class="settings-content hidden right-panel-body">
+        <div id="downloads-list" class="panel-list"></div>
+        <div class="panel-footer-danger">
+          <button id="btn-delete-all-downloads" class="full-danger-btn">Delete All Downloads</button>
+        </div>
+      </div>
+
+      <!-- Section 3: History -->
+      <div id="section-history" class="settings-content hidden right-panel-body">
+        <div class="panel-toolbar row-gap">
+          <input id="history-search" type="text" class="panel-search" placeholder="Search history..." />
+          <button id="btn-clear-history" class="danger-chip-btn" data-tip="Clear all history">Clear</button>
+        </div>
+        <div id="history-list" class="panel-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="chrome.js"></script>
+</body>
+</html>

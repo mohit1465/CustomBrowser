@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suggestions</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #ffffff;
+      --border: #d8dce3;
+      --hover: #eef2f8;
+      --active: #e6effe;
+      --text: #18191c;
+      --muted: #646a76;
+      --accent: #2563eb;
+    }
+
+    [data-theme='dark'] {
+      --bg: #1e1f24;
+      --border: #323642;
+      --hover: #282b34;
+      --active: rgba(59, 130, 246, 0.16);
+      --text: #f1f3f6;
+      --muted: #9ba1ae;
+      --accent: #60a5fa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .dropdown {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow-y: auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      animation: dropIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .row {
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    .row:hover,
+    .row.selected {
+      background: var(--hover);
+    }
+
+    .row.selected {
+      background: var(--active);
+    }
+
+    .row-icon {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .row-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .row-icon img {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .row-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .row-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 55%;
+    }
+
+    .row-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .row-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="dropdown" class="dropdown"></div>
+
+  <script>
+    const api = window.browserAPI;
+    const dropdown = document.getElementById('dropdown');
+    let currentItems = [];
+    let selectedIdx = 0;
+
+    function faviconUrlFor(url) {
+      try {
+        const u = new URL(url);
+        return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(u.hostname)}&sz=32`;
+      } catch {
+        return '';
+      }
+    }
+
+    function iconSvg(type) {
+      if (type === 'search') {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
+      }
+      if (type === 'bookmark') {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      }
+      if (type === 'history') {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>';
+      }
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/></svg>';
+    }
+
+    function render({ items, resolvedTheme }) {
+      document.documentElement.setAttribute('data-theme', resolvedTheme || 'light');
+      currentItems = items || [];
+      selectedIdx = 0;
+      dropdown.innerHTML = '';
+
+      currentItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = `row${idx === selectedIdx ? ' selected' : ''}`;
+
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'row-icon';
+        if (item.type === 'bookmark' || item.type === 'history') {
+          const fav = item.favicon || faviconUrlFor(item.url);
+          if (fav) {
+            const img = document.createElement('img');
+            img.src = fav;
+            img.onerror = () => { iconWrap.innerHTML = iconSvg(item.type); };
+            iconWrap.appendChild(img);
+          } else {
+            iconWrap.innerHTML = iconSvg(item.type);
+          }
+        } else {
+          iconWrap.innerHTML = iconSvg(item.type);
+        }
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'row-text';
+        const titleEl = document.createElement('span');
+        titleEl.className = 'row-title';
+        titleEl.textContent = item.title;
+        const subEl = document.createElement('span');
+        subEl.className = 'row-sub';
+        subEl.textContent = item.subtitle || '';
+        textWrap.appendChild(titleEl);
+        textWrap.appendChild(subEl);
+
+        row.appendChild(iconWrap);
+        row.appendChild(textWrap);
+
+        if (item.type === 'bookmark') {
+          const tag = document.createElement('span');
+          tag.className = 'row-tag';
+          tag.textContent = 'Bookmark';
+          row.appendChild(tag);
+        }
+
+        row.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          api.selectOmniboxUrl(item.url);
+        });
+        dropdown.appendChild(row);
+      });
+    }
+
+    api.onOmniboxData(render);
+    api.onOmniboxMove((delta) => {
+      if (currentItems.length === 0) return;
+      selectedIdx = (selectedIdx + delta + currentItems.length) % currentItems.length;
+      Array.from(dropdown.children).forEach((el, i) => {
+        el.classList.toggle('selected', i === selectedIdx);
+      });
+    });
+  </script>
+</body>
+</html>

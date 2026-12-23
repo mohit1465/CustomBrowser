@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tab Group Editor</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #ffffff;
+      --border: #d7dbe2;
+      --card: #f3f5f8;
+      --text: #14161b;
+      --muted: #626875;
+    }
+
+    [data-theme='dark'] {
+      --bg: #1e2026;
+      --border: #333845;
+      --card: #272a33;
+      --text: #f3f5f8;
+      --muted: #9ba1ae;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .card {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    input {
+      width: 100%; height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 0 10px;
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      outline: none;
+    }
+    input:focus { border-color: #3b82f6; }
+
+    .colors {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.12); }
+
+    .actions {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .btn {
+      height: 30px; padding: 0 10px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text);
+      font-family: inherit; font-size: 12px; font-weight: 500; text-align: left; cursor: pointer;
+    }
+    .btn:hover { background: var(--card); }
+    .btn.danger { color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <input id="grp-name" type="text" placeholder="Group tag name (e.g. Work, Study)..." />
+    <div id="colors" class="colors"></div>
+    <div class="actions">
+      <button id="btn-add-tab" class="btn">+ New Tab in Group</button>
+      <button id="btn-toggle-collapse" class="btn">Collapse / Expand Group</button>
+      <button id="btn-ungroup" class="btn">Ungroup All Tabs</button>
+      <button id="btn-delete-group" class="btn danger">Delete Group &amp; Close Tabs</button>
+    </div>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    const COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#f43f5e', '#06b6d4', '#6366f1', '#ec4899'];
+    const nameInput = document.getElementById('grp-name');
+    const colorsEl = document.getElementById('colors');
+    let groupId = '';
+    let activeColor = '#3b82f6';
+
+    function renderColors() {
+      colorsEl.innerHTML = '';
+      for (const hex of COLORS) {
+        const b = document.createElement('button');
+        b.className = `swatch${hex === activeColor ? ' active' : ''}`;
+        b.style.background = hex;
+        b.addEventListener('click', () => {
+          activeColor = hex;
+          renderColors();
+          api.updateGroupMeta({ groupId, name: nameInput.value.trim() || 'Group', color: activeColor });
+        });
+        colorsEl.appendChild(b);
+      }
+    }
+
+    nameInput.addEventListener('input', () => {
+      api.updateGroupMeta({ groupId, name: nameInput.value, color: activeColor });
+    });
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === 'Escape') api.closeGroupEditor();
+    });
+
+    document.getElementById('btn-add-tab').addEventListener('click', () => {
+      api.groupAction({ groupId, action: 'add-tab' });
+    });
+    document.getElementById('btn-toggle-collapse').addEventListener('click', () => {
+      api.groupAction({ groupId, action: 'toggle-collapse' });
+    });
+    document.getElementById('btn-ungroup').addEventListener('click', () => {
+      api.groupAction({ groupId, action: 'ungroup' });
+    });
+    document.getElementById('btn-delete-group').addEventListener('click', () => {
+      api.groupAction({ groupId, action: 'delete' });
+    });
+
+    api.onGroupEditorData(({ group, resolvedTheme }) => {
+      if (resolvedTheme) document.documentElement.setAttribute('data-theme', resolvedTheme);
+      groupId = group?.id || '';
+      activeColor = group?.color || '#3b82f6';
+      nameInput.value = group?.name || 'Group';
+      renderColors();
+      nameInput.focus();
+      nameInput.select();
+    });
+  </script>
+</body>
+</html>

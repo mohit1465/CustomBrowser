@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find in Page</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #ffffff;
+      --border: #d7dbe2;
+      --input-bg: #f3f5f8;
+      --hover: rgba(15, 23, 42, 0.07);
+      --text: #18191c;
+      --muted: #626875;
+    }
+
+    [data-theme='dark'] {
+      --bg: #1e2026;
+      --border: #343946;
+      --input-bg: #272a33;
+      --hover: rgba(255, 255, 255, 0.08);
+      --text: #f1f3f6;
+      --muted: #9ba1ae;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .bar {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: slideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .input-wrap {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      background: var(--input-bg);
+      border-radius: 9px;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-wrap svg {
+      width: 14px; height: 14px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 38px;
+      text-align: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .icon-btn {
+      width: 28px; height: 28px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--hover); }
+    .icon-btn svg { width: 14px; height: 14px; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="find-input" type="text" placeholder="Find in page..." spellcheck="false" />
+    </div>
+    <span id="find-count" class="count">0 / 0</span>
+    <button id="btn-prev" class="icon-btn" title="Previous">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+    <button id="btn-next" class="icon-btn" title="Next">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button id="btn-close" class="icon-btn" title="Close (Esc)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    const input = document.getElementById('find-input');
+    const count = document.getElementById('find-count');
+
+    function triggerFind(findNext, forward = true) {
+      api.findInPage({ text: input.value, forward, findNext });
+    }
+
+    input.addEventListener('input', () => {
+      triggerFind(false, true);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        triggerFind(true, !e.shiftKey);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        api.closeFindOverlay();
+      }
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => triggerFind(true, false));
+    document.getElementById('btn-next').addEventListener('click', () => triggerFind(true, true));
+    document.getElementById('btn-close').addEventListener('click', () => api.closeFindOverlay());
+
+    api.onFindResult(({ activeMatchOrdinal, matches }) => {
+      count.textContent = `${activeMatchOrdinal || 0} / ${matches || 0}`;
+    });
+
+    api.onFindFocus(({ resolvedTheme }) => {
+      if (resolvedTheme) document.documentElement.setAttribute('data-theme', resolvedTheme);
+      input.focus();
+      input.select();
+    });
+  </script>
+</body>
+</html>

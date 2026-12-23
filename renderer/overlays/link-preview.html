@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Preview</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: rgba(255, 255, 255, 0.96);
+      --border: #d7dbe2;
+      --text: #1c1f26;
+    }
+
+    [data-theme='dark'] {
+      --bg: rgba(24, 26, 32, 0.96);
+      --border: #323642;
+      --text: #e6e9f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+    }
+
+    .preview-pill {
+      max-width: 100%;
+      height: 24px;
+      padding: 0 10px;
+      background: var(--bg);
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-top-right-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 24px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 2px -2px 10px rgba(0, 0, 0, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <div id="preview" class="preview-pill"></div>
+  <script>
+    const api = window.browserAPI;
+    const el = document.getElementById('preview');
+    api.onLinkPreview(({ url, resolvedTheme }) => {
+      if (resolvedTheme) document.documentElement.setAttribute('data-theme', resolvedTheme);
+      el.textContent = url || '';
+    });
+  </script>
+</body>
+</html>

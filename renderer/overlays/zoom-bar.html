@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zoom Bar</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #ffffff;
+      --border: #d7dbe2;
+      --btn-bg: #eef0f4;
+      --btn-hover: #dfe3ea;
+      --text: #18191c;
+      --muted: #5e636e;
+    }
+
+    [data-theme='dark'] {
+      --bg: #1e1f24;
+      --border: #323642;
+      --btn-bg: #2a2d36;
+      --btn-hover: #353944;
+      --text: #f1f3f6;
+      --muted: #9ba1ae;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .zoom-bar {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    .z-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .z-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .z-btn.reset {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .z-val {
+      min-width: 44px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="zoom-bar">
+    <button id="btn-out" class="z-btn" title="Zoom Out">-</button>
+    <span id="zoom-val" class="z-val">100%</span>
+    <button id="btn-in" class="z-btn" title="Zoom In">+</button>
+    <button id="btn-reset" class="z-btn reset" title="Reset Zoom">Reset</button>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    const zoomVal = document.getElementById('zoom-val');
+
+    function render({ zoomPercent, resolvedTheme }) {
+      document.documentElement.setAttribute('data-theme', resolvedTheme || 'light');
+      zoomVal.textContent = `${zoomPercent || 100}%`;
+    }
+
+    document.getElementById('btn-out').addEventListener('click', () => api.zoom('out'));
+    document.getElementById('btn-in').addEventListener('click', () => api.zoom('in'));
+    document.getElementById('btn-reset').addEventListener('click', () => api.zoom('reset'));
+
+    document.addEventListener('mouseenter', () => api.keepZoomAlive(true));
+    document.addEventListener('mouseleave', () => api.keepZoomAlive(false));
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey) {
+          e.preventDefault();
+          api.zoom(e.deltaY < 0 ? 'in' : 'out');
+        }
+      },
+      { passive: false }
+    );
+
+    api.onZoomData(render);
+    api.getZoomData().then(render);
+  </script>
+</body>
+</html>

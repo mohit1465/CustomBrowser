@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prizm — Extensions</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root {
+      --bg: #15161b;
+      --surface: #1e2028;
+      --card: #242731;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #5682ef;
+    }
+
+    body.light {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --card: #f8f9fc;
+      --border: rgba(15, 23, 42, 0.09);
+      --text: #18191c;
+      --muted: #5e636e;
+      --accent: #0048ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.28); border-radius: 999px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      padding: 34px 24px 60px;
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-left { display: flex; align-items: center; gap: 12px; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #5682ef 0%, #0048ff 59%, #0048ff 100%);
+      border: 1px solid #0041e4;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 13.5px; color: var(--muted); }
+
+    .hero-actions { display: flex; gap: 8px; }
+
+    .primary-btn {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid #0041e4;
+      background: linear-gradient(180deg, #5682ef 0%, #0048ff 59%, #0048ff 100%);
+      box-shadow: inset 0 1px 0 #4e7cf0;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.07); }
+
+    .chip-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--accent); }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; }
+    h2 { font-size: 16px; font-weight: 700; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ext-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ext-top { display: flex; align-items: center; gap: 11px; }
+    .ext-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: rgba(86, 130, 239, 0.14);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: var(--accent); flex-shrink: 0; overflow: hidden;
+    }
+    .ext-icon img { width: 28px; height: 28px; object-fit: contain; }
+    .ext-info { flex: 1; min-width: 0; }
+    .ext-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ext-meta { font-size: 11.5px; color: var(--muted); }
+    .ext-desc { font-size: 12px; color: var(--muted); line-height: 1.45; min-height: 34px; }
+
+    .ext-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+
+    .mini-actions { display: flex; align-items: center; gap: 6px; }
+    .mini-btn {
+      height: 28px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent); }
+    .mini-btn.pinned { background: rgba(0, 72, 255, 0.14); border-color: #0048ff; color: var(--accent); }
+    .mini-btn.danger { color: #ef4444; }
+
+    .switch { position: relative; display: inline-block; width: 34px; height: 19px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; cursor: pointer; background: rgba(128,128,128,0.3); border-radius: 999px; transition: background 0.2s; }
+    .slider::before { content: ''; position: absolute; width: 13px; height: 13px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+    .switch input:checked + .slider { background: #0048ff; }
+    .switch input:checked + .slider::before { transform: translateX(15px); }
+
+    .empty { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-left">
+        <img src="../../assets/icon.png" alt="Prizm" style="width:44px;height:44px;border-radius:12px;" />
+        <div>
+          <span class="badge">Prizm • Extensions</span>
+          <h1>Extensions Manager</h1>
+          <p class="subtitle">Pin favorite extensions to your toolbar, preview popups, or load unpacked Chrome extensions.</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button id="btn-scan" class="chip-btn">Scan Chrome / Edge</button>
+        <button id="btn-load" class="primary-btn">+ Load Unpacked</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <h2>Installed Extensions</h2>
+        <span id="ext-count" class="subtitle">0 installed</span>
+      </div>
+      <div id="installed-grid" class="grid"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <h2>Detected from Other Browsers</h2>
+        <span class="subtitle">Click Import to add into Prizm</span>
+      </div>
+      <div id="detected-grid" class="grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    const params = new URLSearchParams(window.location.search);
+    if ((params.get('theme') || 'dark') === 'light') document.body.classList.add('light');
+
+    const installedGrid = document.getElementById('installed-grid');
+    const detectedGrid = document.getElementById('detected-grid');
+    const extCount = document.getElementById('ext-count');
+
+    function renderInstalled(list) {
+      extCount.textContent = `${list.length} installed`;
+      installedGrid.innerHTML = '';
+      if (!list.length) {
+        installedGrid.innerHTML = '<div class="empty">No extensions installed yet. Click "+ Load Unpacked" or "Scan Chrome / Edge".</div>';
+        return;
+      }
+      for (const ext of list) {
+        const card = document.createElement('div');
+        card.className = 'ext-card';
+        const ch = (ext.name || 'E').charAt(0).toUpperCase();
+        const iconHtml = ext.runtimeId
+          ? `<img src="crx://extension-icon/${ext.runtimeId}/48/2" onerror="this.parentElement.textContent='${ch}'" />`
+          : ch;
+        card.innerHTML = `
+          <div class="ext-top">
+            <div class="ext-icon">${iconHtml}</div>
+            <div class="ext-info">
+              <div class="ext-name"></div>
+              <div class="ext-meta"></div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" ${ext.enabled ? 'checked' : ''} />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="ext-desc"></div>
+          <div class="ext-footer">
+            <div class="mini-actions">
+              <button class="mini-btn pin-btn ${ext.pinned ? 'pinned' : ''}">${ext.pinned ? 'Pinned' : 'Pin to Bar'}</button>
+              <button class="mini-btn run-btn" ${!ext.enabled || !ext.runtimeId ? 'disabled' : ''}>Open / Run</button>
+            </div>
+            <button class="mini-btn danger rem-btn">Remove</button>
+          </div>
+        `;
+        card.querySelector('.ext-name').textContent = ext.name;
+        card.querySelector('.ext-meta').textContent = `v${ext.version || '1.0'} • ${ext.enabled ? 'Active' : 'Disabled'}`;
+        card.querySelector('.ext-desc').textContent = ext.description || 'Chrome Extension loaded in Prizm';
+        card.querySelector('input').addEventListener('change', (e) => api.toggleExtension(ext.id, e.target.checked));
+        card.querySelector('.pin-btn').addEventListener('click', () => api.toggleExtensionPin(ext.id, !ext.pinned));
+        card.querySelector('.run-btn').addEventListener('click', (e) => {
+          const r = e.target.getBoundingClientRect();
+          api.activateExtensionAction(ext.runtimeId, { x: Math.round(r.left), y: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) });
+        });
+        card.querySelector('.rem-btn').addEventListener('click', () => api.removeExtension(ext.id));
+        installedGrid.appendChild(card);
+      }
+    }
+
+    async function scanBrowsers() {
+      detectedGrid.innerHTML = '<div class="empty">Scanning installed browsers...</div>';
+      const profiles = await api.detectExternalBrowsers();
+      detectedGrid.innerHTML = '';
+      const seen = new Set();
+      let count = 0;
+      for (const p of profiles || []) {
+        for (const ext of p.extensions || []) {
+          if (seen.has(ext.id)) continue;
+          seen.add(ext.id);
+          count++;
+          const card = document.createElement('div');
+          card.className = 'ext-card';
+          card.innerHTML = `
+            <div class="ext-top">
+              <div class="ext-icon">${ext.name.charAt(0).toUpperCase()}</div>
+              <div class="ext-info">
+                <div class="ext-name"></div>
+                <div class="ext-meta"></div>
+              </div>
+              <button class="primary-btn" style="height:28px;padding:0 12px;font-size:11.5px;">Add</button>
+            </div>
+          `;
+          card.querySelector('.ext-name').textContent = ext.name;
+          card.querySelector('.ext-meta').textContent = `From ${p.browserName} • v${ext.version || '1.0'}`;
+          card.querySelector('button').addEventListener('click', async () => {
+            await api.installDetectedExtension(ext.path);
+          });
+          detectedGrid.appendChild(card);
+        }
+      }
+      if (!count) detectedGrid.innerHTML = '<div class="empty">No external browser extensions found.</div>';
+    }
+
+    document.getElementById('btn-load').addEventListener('click', () => api.loadUnpackedExtension());
+    document.getElementById('btn-scan').addEventListener('click', scanBrowsers);
+
+    const qParams = new URLSearchParams(location.search);
+    if (qParams.get('theme') === 'light') document.body.classList.add('light');
+
+    if (api) {
+      api.onThemeChanged(({ resolvedTheme }) => {
+        document.body.classList.toggle('light', resolvedTheme === 'light');
+      });
+      api.onExtensionsUpdated(renderInstalled);
+      api.getExtensionsData().then((d) => {
+        if (d.resolvedTheme) document.body.classList.toggle('light', d.resolvedTheme === 'light');
+        renderInstalled(d.extensions || []);
+      });
+      scanBrowsers();
+    }
+  </script>
+</body>
+</html>

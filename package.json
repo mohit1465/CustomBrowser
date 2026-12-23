@@ -1,0 +1,40 @@
+{
+  "name": "prizm-browser",
+  "productName": "Prizm",
+  "version": "2.0.0",
+  "description": "Prizm — Chromium-based desktop browser with split view, workspaces, AI assistant, and extensions",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:portable": "powershell -ExecutionPolicy Bypass -File ./build-exe.ps1",
+    "build:installer": "electron-builder --win"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^37.3.1"
+  },
+  "build": {
+    "appId": "com.prizm.browser",
+    "productName": "Prizm",
+    "directories": {
+      "output": "dist-installer"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    }
+  },
+  "dependencies": {
+    "electron-chrome-extensions": "^4.10.0"
+  }
+}

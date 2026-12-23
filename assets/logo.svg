@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="pz-bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#050814"/>
+    </linearGradient>
+    <linearGradient id="pz-left" x1="22" y1="30" x2="64" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="pz-right" x1="64" y1="18" x2="106" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="55%" stop-color="#0048FF"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="pz-core" x1="40" y1="48" x2="88" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#pz-bg)"/>
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="29.25" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+  <!-- Outer Crystal Prism facets -->
+  <path d="M64 20 L24 94 L64 78 Z" fill="url(#pz-left)"/>
+  <path d="M64 20 L104 94 L64 78 Z" fill="url(#pz-right)"/>
+  <path d="M24 94 L64 78 L104 94 L64 108 Z" fill="#1D4ED8" fill-opacity="0.88"/>
+  <!-- Refracted specular edge & inner highlight -->
+  <path d="M64 20 L48 72 L64 78 L80 72 Z" fill="url(#pz-core)"/>
+  <path d="M64 20 L24 94 L64 108 L104 94 Z" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

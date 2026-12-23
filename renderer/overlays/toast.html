@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toast</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: rgba(255, 255, 255, 0.96);
+      --border: #d7dbe2;
+      --text: #14161b;
+      --muted: #5a6070;
+    }
+
+    [data-theme='dark'] {
+      --bg: rgba(28, 30, 36, 0.96);
+      --border: #333845;
+      --text: #f3f5f8;
+      --muted: #9ba1ae;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .toast {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .icon-badge {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #5682ef 0%, #0048ff 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-badge svg { width: 15px; height: 15px; }
+
+    .text-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .title {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .body {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">
+    <span class="icon-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </span>
+    <div class="text-col">
+      <div id="toast-title" class="title">Done</div>
+      <div id="toast-body" class="body"></div>
+    </div>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    const toast = document.getElementById('toast');
+    const titleEl = document.getElementById('toast-title');
+    const bodyEl = document.getElementById('toast-body');
+
+    api.onToastData(({ title, body, resolvedTheme }) => {
+      if (resolvedTheme) document.documentElement.setAttribute('data-theme', resolvedTheme);
+      titleEl.textContent = title || 'CustomBrowser';
+      bodyEl.textContent = body || '';
+      bodyEl.style.display = body ? 'block' : 'none';
+      toast.style.animation = 'none';
+      void toast.offsetWidth;
+      toast.style.animation = 'toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+    });
+  </script>
+</body>
+</html>

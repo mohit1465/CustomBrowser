@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prizm — New Tab</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root {
+      --bg: #15161b;
+      --bg-glow: radial-gradient(ellipse 70% 50% at 50% 18%, rgba(59, 130, 246, 0.14), transparent 70%);
+      --surface: rgba(34, 37, 45, 0.85);
+      --surface-hover: rgba(45, 49, 60, 0.95);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(96, 165, 250, 0.45);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+    }
+
+    body.light {
+      --bg: #f6f7fb;
+      --bg-glow: radial-gradient(ellipse 70% 50% at 50% 18%, rgba(37, 99, 235, 0.08), transparent 70%);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-hover: #ffffff;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-hover: rgba(37, 99, 235, 0.4);
+      --text: #18191c;
+      --muted: #646a76;
+      --accent: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 128, 0.25);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% 10%, rgba(0, 72, 255, 0.16), transparent 65%),
+        radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.12), transparent 50%),
+        radial-gradient(circle at 82% 75%, rgba(14, 165, 233, 0.11), transparent 50%);
+      color: var(--text);
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.light {
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% 10%, rgba(37, 99, 235, 0.11), transparent 65%),
+        radial-gradient(circle at 18% 82%, rgba(139, 92, 246, 0.08), transparent 50%),
+        radial-gradient(circle at 82% 78%, rgba(14, 165, 233, 0.08), transparent 50%);
+    }
+
+    .bg-mesh {
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(42% 42% at 30% 35%, rgba(86, 130, 239, 0.18), transparent 70%),
+        radial-gradient(38% 38% at 72% 60%, rgba(124, 58, 237, 0.12), transparent 70%);
+      filter: blur(42px);
+      animation: auroraFloat 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraFloat {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      50% { transform: translate3d(2%, 2%, 0) scale(1.04); }
+      100% { transform: translate3d(-1%, 1%, 0) scale(0.98); }
+    }
+
+    .dashboard {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      margin-top: -3vh;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .clock {
+      font-size: 62px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .greeting-row {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .search-box {
+      width: 100%;
+      height: 52px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 9px 0 20px;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.18s ease;
+    }
+
+    body.light .search-box {
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18), 0 12px 32px rgba(0, 0, 0, 0.16);
+    }
+
+    .search-box svg {
+      width: 19px;
+      height: 19px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15.5px;
+      font-weight: 500;
+      font-family: inherit;
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .engine-badge {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .shortcuts-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .shortcut-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .shortcut-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .shortcut-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(128, 128, 128, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .shortcut-icon img {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .shortcut-icon svg {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+
+    .shortcut-meta {
+      min-width: 0;
+    }
+
+    .shortcut-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shortcut-domain {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 640px) {
+      .shortcuts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .clock {
+        font-size: 46px;
+      }
+    }
+
+    .widgets-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+
+    .widget-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .widget-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .weather-main {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .weather-temp { font-size: 22px; font-weight: 700; }
+    .weather-desc { font-size: 12.5px; color: var(--muted); }
+
+    .notes-area {
+      width: 100%;
+      min-height: 48px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .customize-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+    .customize-btn:hover { background: var(--surface-hover); border-color: var(--border-hover); }
+
+    .customize-drawer {
+      position: fixed;
+      right: 18px;
+      bottom: 60px;
+      width: 280px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      z-index: 11;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(16px);
+    }
+    .customize-drawer.open { display: flex; }
+
+    .wp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .wp-swatch {
+      height: 36px;
+      border-radius: 9px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .wp-swatch.active { border-color: var(--accent); }
+
+    .drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="dashboard">
+    <div class="hero">
+      <div id="clock" class="clock">12:00</div>
+      <div id="greeting" class="greeting-row">Welcome back</div>
+    </div>
+
+    <form id="search-form" class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input id="search-input" type="text" autofocus placeholder="Search the web or enter a URL" />
+      <span id="engine-badge" class="engine-badge">Google</span>
+    </form>
+
+    <div id="shortcuts-grid" class="shortcuts-grid"></div>
+
+    <div id="widgets-row" class="widgets-row">
+      <div id="widget-weather" class="widget-card">
+        <div class="widget-title"><span>Weather</span><span id="weather-city">Local</span></div>
+        <div class="weather-main">
+          <span id="weather-temp" class="weather-temp">--°</span>
+          <span id="weather-desc" class="weather-desc">Loading forecast...</span>
+        </div>
+      </div>
+      <div id="widget-notes" class="widget-card">
+        <div class="widget-title"><span>Quick Notes</span></div>
+        <textarea id="notes-input" class="notes-area" placeholder="Jot down a quick note..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <button id="btn-customize" class="customize-btn">Customize</button>
+  <div id="customize-drawer" class="customize-drawer">
+    <div class="widget-title"><span>Wallpaper</span></div>
+    <div class="wp-grid">
+      <button class="wp-swatch" data-wp="aurora" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6)" title="Aurora"></button>
+      <button class="wp-swatch" data-wp="midnight" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)" title="Midnight"></button>
+      <button class="wp-swatch" data-wp="sunset" style="background:linear-gradient(135deg,#f97316,#db2777)" title="Sunset"></button>
+      <button class="wp-swatch" data-wp="emerald" style="background:linear-gradient(135deg,#059669,#0284c7)" title="Emerald"></button>
+      <button class="wp-swatch" data-wp="minimal" style="background:linear-gradient(135deg,#64748b,#334155)" title="Minimal"></button>
+      <label class="wp-swatch" style="display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px dashed var(--border);font-size:10px;font-weight:700;" title="Upload Image">
+        + Img
+        <input id="wp-upload" type="file" accept="image/*" style="display:none;" />
+      </label>
+    </div>
+    <div class="drawer-row"><span>Show Weather</span><input id="chk-weather" type="checkbox" checked /></div>
+    <div class="drawer-row"><span>Show Sticky Notes</span><input id="chk-notes" type="checkbox" checked /></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const theme = params.get('theme') || 'dark';
+    const engine = params.get('engine') || 'google';
+    if (theme === 'light') document.body.classList.add('light');
+
+    const ENGINES = {
+      google: 'https://www.google.com/search?q=',
+      duckduckgo: 'https://duckduckgo.com/?q=',
+      bing: 'https://www.bing.com/search?q=',
+      brave: 'https://search.brave.com/search?q=',
+    };
+
+    const SHORTCUTS = [
+      { name: 'Google', domain: 'google.com', url: 'https://www.google.com' },
+      { name: 'ChatGPT', domain: 'chatgpt.com', url: 'https://chatgpt.com' },
+      { name: 'YouTube', domain: 'youtube.com', url: 'https://www.youtube.com' },
+      { name: 'GitHub', domain: 'github.com', url: 'https://github.com' },
+      { name: 'Wikipedia', domain: 'wikipedia.org', url: 'https://www.wikipedia.org' },
+      { name: 'Gmail', domain: 'mail.google.com', url: 'https://mail.google.com' },
+      { name: 'Reddit', domain: 'reddit.com', url: 'https://www.reddit.com' },
+      { name: 'Docs', domain: 'docs.google.com', url: 'https://docs.google.com' },
+    ];
+
+    const GLOBE_SVG =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/></svg>';
+
+    const grid = document.getElementById('shortcuts-grid');
+    SHORTCUTS.forEach((item, idx) => {
+      const a = document.createElement('a');
+      a.className = 'shortcut-card';
+      a.style.animation = `fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) ${0.1 + idx * 0.035}s both`;
+      a.href = item.url;
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'shortcut-icon';
+      const img = document.createElement('img');
+      img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(item.domain)}&sz=64`;
+      img.alt = '';
+      img.onerror = () => {
+        iconWrap.innerHTML = GLOBE_SVG;
+      };
+      iconWrap.appendChild(img);
+
+      const meta = document.createElement('div');
+      meta.className = 'shortcut-meta';
+      meta.innerHTML = `<div class="shortcut-name">${item.name}</div><div class="shortcut-domain">${item.domain}</div>`;
+
+      a.appendChild(iconWrap);
+      a.appendChild(meta);
+      grid.appendChild(a);
+    });
+
+    const engineLabel = engine.charAt(0).toUpperCase() + engine.slice(1);
+    document.getElementById('engine-badge').textContent = engineLabel;
+    const input = document.getElementById('search-input');
+    input.placeholder = `Search ${engineLabel} or enter a URL`;
+
+    function updateClock() {
+      const now = new Date();
+      const hrs = now.getHours();
+      const greeting = hrs < 12 ? 'Good morning' : hrs < 17 ? 'Good afternoon' : 'Good evening';
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+      document.getElementById('clock').textContent = timeStr;
+      document.getElementById('greeting').textContent = `${greeting} • ${dateStr}`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = input.value.trim();
+      if (!raw) return;
+      if (/^https?:\/\//i.test(raw)) {
+        window.location.href = raw;
+      } else if (!/\s/.test(raw) && /^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(:\d+)?(\/.*)?$/.test(raw)) {
+        window.location.href = `https://${raw}`;
+      } else {
+        const base = ENGINES[engine] || ENGINES.google;
+        window.location.href = base + encodeURIComponent(raw);
+      }
+    });
+
+    // Wallpapers & Widgets
+    const drawer = document.getElementById('customize-drawer');
+    document.getElementById('btn-customize').addEventListener('click', () => drawer.classList.toggle('open'));
+
+    const WP_STYLES = {
+      aurora: '',
+      midnight: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(30, 58, 138, 0.35), transparent 70%)',
+      sunset: 'radial-gradient(ellipse 80% 60% at 30% 10%, rgba(249, 115, 22, 0.22), transparent 65%), radial-gradient(circle at 80% 80%, rgba(219, 39, 119, 0.18), transparent 55%)',
+      emerald: 'radial-gradient(ellipse 80% 60% at 35% 15%, rgba(16, 185, 129, 0.22), transparent 65%), radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.18), transparent 55%)',
+      minimal: 'none',
+    };
+
+    function applyWallpaper(wp, customUrl) {
+      if (wp === 'custom' && customUrl) {
+        document.body.style.backgroundImage = `url(${customUrl})`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+      } else {
+        document.body.style.backgroundImage = WP_STYLES[wp] || '';
+        document.body.style.backgroundSize = '';
+      }
+      document.querySelectorAll('.wp-swatch[data-wp]').forEach((b) => b.classList.toggle('active', b.dataset.wp === wp));
+    }
+
+    const savedWp = localStorage.getItem('cb_wp') || 'aurora';
+    const savedWpImg = localStorage.getItem('cb_wp_img') || '';
+    applyWallpaper(savedWp, savedWpImg);
+
+    document.querySelectorAll('.wp-swatch[data-wp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        localStorage.setItem('cb_wp', btn.dataset.wp);
+        applyWallpaper(btn.dataset.wp, '');
+      });
+    });
+
+    document.getElementById('wp-upload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem('cb_wp', 'custom');
+        localStorage.setItem('cb_wp_img', reader.result);
+        applyWallpaper('custom', reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const notesInput = document.getElementById('notes-input');
+    notesInput.value = localStorage.getItem('cb_notes') || '';
+    notesInput.addEventListener('input', () => localStorage.setItem('cb_notes', notesInput.value));
+
+    const chkWeather = document.getElementById('chk-weather');
+    const chkNotes = document.getElementById('chk-notes');
+    const syncWidgets = () => {
+      const showW = localStorage.getItem('cb_show_weather') !== '0';
+      const showN = localStorage.getItem('cb_show_notes') !== '0';
+      chkWeather.checked = showW;
+      chkNotes.checked = showN;
+      document.getElementById('widget-weather').style.display = showW ? 'flex' : 'none';
+      document.getElementById('widget-notes').style.display = showN ? 'flex' : 'none';
+      document.getElementById('widgets-row').style.display = showW || showN ? 'grid' : 'none';
+    };
+    chkWeather.addEventListener('change', () => {
+      localStorage.setItem('cb_show_weather', chkWeather.checked ? '1' : '0');
+      syncWidgets();
+    });
+    chkNotes.addEventListener('change', () => {
+      localStorage.setItem('cb_show_notes', chkNotes.checked ? '1' : '0');
+      syncWidgets();
+    });
+    syncWidgets();
+
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=28.61&longitude=77.20&current_weather=true')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.current_weather) {
+          document.getElementById('weather-temp').textContent = `${Math.round(d.current_weather.temperature)}°C`;
+          document.getElementById('weather-desc').textContent = `Wind ${Math.round(d.current_weather.windspeed)} km/h`;
+        }
+      })
+      .catch(() => {
+        document.getElementById('weather-desc').textContent = 'Offline';
+      });
+  </script>
+</body>
+</html>

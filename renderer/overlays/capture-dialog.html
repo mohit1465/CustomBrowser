@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capture Page</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #ffffff;
+      --border: #d7dbe2;
+      --divider: rgba(15, 23, 42, 0.08);
+      --pill: #eef0f4;
+      --text: #18191c;
+      --muted: #5e636e;
+    }
+
+    [data-theme='dark'] {
+      --bg: #1c1d22;
+      --border: #323642;
+      --divider: rgba(255, 255, 255, 0.08);
+      --pill: #282b34;
+      --text: #f1f3f6;
+      --muted: #9ba1ae;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .dialog {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 26px; height: 26px; border: none; border-radius: 50%;
+      background: var(--pill); color: var(--text); font-size: 16px; cursor: pointer;
+    }
+
+    .group { display: flex; flex-direction: column; gap: 6px; }
+    .label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .seg {
+      display: grid; gap: 6px;
+    }
+    .seg-2 { grid-template-columns: 1fr 1fr; }
+    .seg-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .opt-btn {
+      height: 34px;
+      border: 1px solid var(--divider);
+      border-radius: 999px;
+      background: var(--pill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+
+    .opt-btn.active {
+      border-color: #0041e4;
+      background: linear-gradient(180deg, #5682ef 0%, #0048ff 59%, #0048ff 100%);
+      box-shadow: inset 0 1px 0 #4e7cf0;
+      color: #ffffff;
+    }
+
+    .actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .primary {
+      flex: 1; height: 36px;
+      border: 1px solid #0041e4;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #5682ef 0%, #0048ff 59%, #0048ff 100%);
+      box-shadow: inset 0 1px 0 #4e7cf0;
+      color: #ffffff;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cancel {
+      height: 36px; padding: 0 16px;
+      border: 1px solid var(--divider);
+      border-radius: 999px;
+      background: var(--pill);
+      color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="dialog">
+    <div class="header">
+      <span>Capture Screenshot</span>
+      <button id="btn-close" class="close-btn">&times;</button>
+    </div>
+
+    <div class="group">
+      <div class="label">Capture Area</div>
+      <div class="seg seg-2" id="mode-group">
+        <button type="button" class="opt-btn active" data-mode="visible">Visible Window</button>
+        <button type="button" class="opt-btn" data-mode="full">Full Page (Scroll)</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">Quality</div>
+      <div class="seg seg-3" id="quality-group">
+        <button type="button" class="opt-btn" data-quality="low">Low</button>
+        <button type="button" class="opt-btn" data-quality="medium">Medium</button>
+        <button type="button" class="opt-btn active" data-quality="high">High (PNG)</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btn-cancel" class="cancel">Cancel</button>
+      <button id="btn-capture" class="primary">Capture Now</button>
+    </div>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    let mode = 'visible';
+    let quality = 'high';
+
+    document.querySelectorAll('#mode-group .opt-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode;
+        document.querySelectorAll('#mode-group .opt-btn').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+
+    document.querySelectorAll('#quality-group .opt-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        quality = b.dataset.quality;
+        document.querySelectorAll('#quality-group .opt-btn').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+
+    document.getElementById('btn-close').addEventListener('click', () => api.closeCaptureDialog());
+    document.getElementById('btn-cancel').addEventListener('click', () => api.closeCaptureDialog());
+    document.getElementById('btn-capture').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-capture');
+      btn.disabled = true;
+      btn.textContent = 'Capturing...';
+      await api.runPageCapture({ mode, quality });
+      btn.disabled = false;
+      btn.textContent = 'Capture Now';
+    });
+
+    api.onCaptureTheme(({ resolvedTheme }) => {
+      document.documentElement.setAttribute('data-theme', resolvedTheme || 'light');
+    });
+  </script>
+</body>
+</html>

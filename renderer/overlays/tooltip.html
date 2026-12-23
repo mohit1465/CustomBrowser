@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tooltip</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #1a1d24;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #ffffff;
+    }
+
+    [data-theme='dark'] {
+      --bg: #f4f6fa;
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #14161b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tip {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      animation: tipIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes tipIn {
+      from { opacity: 0; transform: translateY(-3px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="tip" class="tip"></div>
+  <script>
+    const api = window.browserAPI;
+    const tip = document.getElementById('tip');
+    api.onTooltipData(({ text, resolvedTheme }) => {
+      if (resolvedTheme) document.documentElement.setAttribute('data-theme', resolvedTheme);
+      tip.textContent = text || '';
+    });
+  </script>
+</body>
+</html>

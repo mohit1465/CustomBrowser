@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unable to Load</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root {
+      --bg: #18191e;
+      --card: #23252c;
+      --border: #343844;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+    }
+
+    body.light {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --border: #dfe3ec;
+      --text: #18191c;
+      --muted: #646a76;
+      --accent: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>This site can't be reached</h1>
+    <p id="err-url"></p>
+    <div id="err-code" class="code"></div>
+    <div class="actions">
+      <button id="btn-retry">Try Again</button>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if ((params.get('theme') || 'dark') === 'light') {
+      document.body.classList.add('light');
+    }
+    const targetUrl = params.get('url') || '';
+    const desc = params.get('desc') || 'Connection error';
+    const code = params.get('code') || '';
+    document.getElementById('err-url').textContent = targetUrl
+      ? `Failed to load ${targetUrl}. Check your internet connection or address.`
+      : 'Check your internet connection or address.';
+    document.getElementById('err-code').textContent = code ? `${desc} (${code})` : desc;
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      if (targetUrl) window.location.href = targetUrl;
+    });
+  </script>
+</body>
+</html>

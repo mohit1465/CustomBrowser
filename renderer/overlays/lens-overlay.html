@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Lens Region Select</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      cursor: crosshair;
+      background: #000;
+    }
+
+    #shot {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 22, 0.45);
+      pointer-events: none;
+    }
+
+    .hint-pill {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 22, 28, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      z-index: 5;
+      cursor: default;
+    }
+
+    .close-pill {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #selection {
+      position: fixed;
+      border: 2px solid #60a5fa;
+      box-shadow: 0 0 0 9999px rgba(8, 12, 22, 0.5), 0 0 22px rgba(59, 130, 246, 0.6);
+      border-radius: 10px;
+      display: none;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    #action-bar {
+      position: fixed;
+      display: none;
+      gap: 8px;
+      background: rgba(20, 22, 28, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      z-index: 6;
+      cursor: default;
+    }
+
+    .lens-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .lens-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .lens-btn.primary {
+      background: linear-gradient(180deg, #5682ef 0%, #0048ff 100%);
+    }
+  </style>
+</head>
+<body>
+  <img id="shot" alt="" />
+  <div id="scrim" class="scrim"></div>
+  <div class="hint-pill">
+    <span>Drag to select any area for Google Lens AI Search</span>
+    <button id="btn-cancel" class="close-pill">Esc to Cancel</button>
+  </div>
+  <div id="selection"></div>
+  <div id="action-bar">
+    <button id="btn-search-lens" class="lens-btn primary">Search with Google Lens (AI)</button>
+    <button id="btn-copy-crop" class="lens-btn">Copy Image</button>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    const shot = document.getElementById('shot');
+    const scrim = document.getElementById('scrim');
+    const selEl = document.getElementById('selection');
+    const barEl = document.getElementById('action-bar');
+
+    let dragging = false;
+    let sx = 0, sy = 0;
+    let rect = { x: 0, y: 0, width: 0, height: 0 };
+
+    api.onLensData(({ imageDataUrl }) => {
+      shot.src = imageDataUrl || '';
+      selEl.style.display = 'none';
+      barEl.style.display = 'none';
+      scrim.style.display = 'block';
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.hint-pill') || e.target.closest('#action-bar')) return;
+      dragging = true;
+      sx = e.clientX;
+      sy = e.clientY;
+      barEl.style.display = 'none';
+      scrim.style.display = 'none';
+      selEl.style.display = 'block';
+      selEl.style.left = `${sx}px`;
+      selEl.style.top = `${sy}px`;
+      selEl.style.width = '0px';
+      selEl.style.height = '0px';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const x = Math.min(sx, e.clientX);
+      const y = Math.min(sy, e.clientY);
+      const w = Math.abs(e.clientX - sx);
+      const h = Math.abs(e.clientY - sy);
+      rect = { x, y, width: w, height: h };
+      selEl.style.left = `${x}px`;
+      selEl.style.top = `${y}px`;
+      selEl.style.width = `${w}px`;
+      selEl.style.height = `${h}px`;
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      if (rect.width < 12 || rect.height < 12) {
+        selEl.style.display = 'none';
+        scrim.style.display = 'block';
+        return;
+      }
+      barEl.style.display = 'flex';
+      const bx = Math.min(window.innerWidth - 290, Math.max(12, rect.x));
+      const by = Math.min(window.innerHeight - 54, rect.y + rect.height + 10);
+      barEl.style.left = `${bx}px`;
+      barEl.style.top = `${by}px`;
+    });
+
+    document.getElementById('btn-search-lens').addEventListener('click', () => {
+      api.submitLensRegion({ rect, mode: 'search' });
+    });
+    document.getElementById('btn-copy-crop').addEventListener('click', () => {
+      api.submitLensRegion({ rect, mode: 'copy' });
+    });
+    document.getElementById('btn-cancel').addEventListener('click', () => api.closeLensOverlay());
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') api.closeLensOverlay();
+    });
+  </script>
+</body>
+</html>

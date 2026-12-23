@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabs Overview</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root,
+    [data-theme='light'] {
+      --bg: #ffffff;
+      --border: #d7dbe2;
+      --card-bg: #f6f7f9;
+      --card-border: #dfe3ea;
+      --card-hover: #edf1f7;
+      --text: #18191c;
+      --muted: #5e636e;
+      --thumb: rgba(15, 23, 42, 0.18);
+    }
+
+    [data-theme='dark'] {
+      --bg: #1c1d22;
+      --border: #323642;
+      --card-bg: #252831;
+      --card-border: #333744;
+      --card-hover: #2f333f;
+      --text: #f1f3f6;
+      --muted: #9ba1ae;
+      --thumb: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--thumb);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .popover {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+      transform-origin: top center;
+    }
+
+    .popover.animate-in {
+      animation: springSpread 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .popover.animate-out {
+      animation: springCollapse 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    @keyframes springSpread {
+      0% { opacity: 0; transform: translateY(-14px) scale(0.86); }
+      65% { opacity: 1; transform: translateY(2px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes springCollapse {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-14px) scale(0.84); }
+    }
+
+    @keyframes cardSpread {
+      0% { opacity: 0; transform: scale(0.84) translateY(-6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      align-content: start;
+    }
+
+    .new-tab-card {
+      background: linear-gradient(180deg, #5682ef 0%, #0048ff 59%, #0048ff 100%) !important;
+      border: 1px solid #0041e4 !important;
+      box-shadow: inset 0 1px 0 #4e7cf0;
+      color: #ffffff !important;
+    }
+
+    .new-tab-card:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .new-tab-card .tab-name {
+      color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+
+    .new-tab-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.92);
+      flex-shrink: 0;
+    }
+
+    /* All cards in the floating grid keep clean card background & border */
+    .tab-card {
+      position: relative;
+      height: 44px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      animation: cardSpread 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+
+    .tab-card:not(.active):hover {
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+
+    .tab-card:not(.active) .tab-icon-wrap {
+      filter: grayscale(100%);
+      opacity: 0.72;
+    }
+
+    .tab-card.active {
+      background: linear-gradient(
+        135deg,
+        rgba(86, 130, 239, 0.18) 0%,
+        rgba(0, 72, 255, 0.16) 100%
+      );
+      border: 1px solid rgba(86, 130, 239, 0.72);
+      box-shadow: inset 0 0 10px rgba(0, 72, 255, 0.16);
+    }
+
+    .tab-icon-wrap {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tab-icon-wrap img {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .fallback-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(128, 128, 128, 0.22);
+      color: var(--text);
+      font-size: 9.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tab-card.active .fallback-dot {
+      background: linear-gradient(180deg, #5682ef 0%, #0048ff 100%);
+      color: #ffffff;
+    }
+
+    .tab-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-card.active .tab-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .close-mini {
+      width: 16px;
+      height: 16px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      opacity: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab-card:hover .close-mini {
+      opacity: 1;
+    }
+
+    .close-mini:hover {
+      background: rgba(128, 128, 128, 0.22);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div id="popover" class="popover animate-in">
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const api = window.browserAPI;
+    const popover = document.getElementById('popover');
+    const grid = document.getElementById('grid');
+
+    function render({ tabs, activeTabId, resolvedTheme }) {
+      document.documentElement.setAttribute('data-theme', resolvedTheme || 'light');
+      grid.innerHTML = '';
+
+      const newTabCard = document.createElement('div');
+      newTabCard.className = 'tab-card new-tab-card';
+      newTabCard.innerHTML = `
+        <span class="tab-icon-wrap" style="filter:none;opacity:1;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        <span class="tab-name">New Tab</span>
+        <span class="new-tab-count">(${tabs.length})</span>
+      `;
+      newTabCard.addEventListener('click', () => {
+        api.createTab('');
+        api.hoverTabGridOverlay(false);
+      });
+      grid.appendChild(newTabCard);
+
+      tabs.forEach((tab, idx) => {
+        const card = document.createElement('div');
+        card.className = `tab-card${tab.id === activeTabId ? ' active' : ''}`;
+        card.style.animationDelay = `${Math.min(idx, 12) * 18}ms`;
+        card.title = tab.title || 'New Tab';
+
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'tab-icon-wrap';
+        const ch = (tab.title || 'N').trim().charAt(0).toUpperCase() || 'N';
+        if (tab.favicon) {
+          const img = document.createElement('img');
+          img.src = tab.favicon;
+          img.onerror = () => {
+            iconWrap.innerHTML = `<span class="fallback-dot">${ch}</span>`;
+          };
+          iconWrap.appendChild(img);
+        } else {
+          iconWrap.innerHTML = `<span class="fallback-dot">${ch}</span>`;
+        }
+        card.appendChild(iconWrap);
+
+        const name = document.createElement('span');
+        name.className = 'tab-name';
+        name.textContent = tab.title || 'New Tab';
+        card.appendChild(name);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'close-mini';
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          api.closeTab(tab.id);
+        });
+        card.appendChild(closeBtn);
+
+        card.addEventListener('click', () => {
+          api.activateTab(tab.id);
+          api.hoverTabGridOverlay(false);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    document.addEventListener('mouseenter', () => api.keepTabGridAlive(true));
+    document.addEventListener('mouseleave', () => api.keepTabGridAlive(false));
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey) {
+          e.preventDefault();
+          api.zoom(e.deltaY < 0 ? 'in' : 'out');
+        }
+      },
+      { passive: false }
+    );
+
+    api.onTabGridAnimate((mode) => {
+      popover.classList.remove('animate-in', 'animate-out');
+      void popover.offsetWidth;
+      popover.classList.add(mode === 'out' ? 'animate-out' : 'animate-in');
+    });
+
+    api.onTabGridData(render);
+    api.getTabGridData().then(render);
+  </script>
+</body>
+</html>
